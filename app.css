@@ -1,0 +1,114 @@
+:root{--bg:#F8F6FA;--card:#fff;--ink:#4B4658;--grey:#9D98A8;--line:#EAE6F0;--pri:#9A8FC4;--pril:#E6E1F3;--prid:#6F6790;--rose:#D9A9C0;--danger:#B9736B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif;font-size:16px;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+#app{height:100%;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;min-height:0;padding-bottom:96px}
+.top{padding:16px 18px 12px;display:flex;align-items:flex-start;gap:6px;flex:none}
+.top .tt{flex:1;min-width:0}
+.top h1{margin:0;font-size:21px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top p{margin:3px 0 0;font-size:13px;color:var(--grey)}
+.icon{border:0;background:none;font-size:24px;line-height:1;padding:4px 10px 6px 2px;color:var(--prid)}
+
+/* 相簿：一疊卡片，停在同一個畫面翻面 */
+.stage{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:6px 20px 0}
+.stack{position:relative;z-index:3}
+.stack:before,.stack:after{content:"";position:absolute;inset:0;background:#fff;border-radius:7px;box-shadow:0 1px 4px #4b46581f}
+.stack:before{transform:rotate(-1.6deg) translateY(3px)}
+.stack:after{transform:rotate(1.3deg) translateY(5px)}
+.stack.single:before,.stack.single:after{display:none}
+.drag{position:relative;z-index:2;perspective:1400px;touch-action:pan-y;will-change:transform}
+.drag.spring{transition:transform .32s cubic-bezier(.2,1.25,.4,1)}
+.drag.fly{transition:transform .2s ease-in}
+.peek{position:absolute;inset:0;z-index:1;background:#fff;border-radius:7px;padding:9px;box-shadow:0 2px 8px #4b46581f}
+.peek[hidden]{display:none}
+.peek img{width:100%;height:100%;display:block;object-fit:cover;border-radius:3px;background:var(--pril)}
+.flip{position:relative;display:grid;aspect-ratio:10/7;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,.75,.25,1)}
+.flip.on{transform:rotateY(180deg)}
+.flip.in-next{animation:inNext .28s ease-out}
+.flip.in-prev{animation:inPrev .28s ease-out}
+@keyframes inNext{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inPrev{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.face{grid-area:1/1;min-width:0;min-height:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:7px;
+  box-shadow:0 6px 18px #4b465826,0 1px 3px #4b46581a;overflow:hidden}
+.front{padding:9px}
+.front img{width:100%;height:100%;display:block;object-fit:cover;border-radius:3px;background:var(--pril)}
+.back{transform:rotateY(180deg);display:flex;background-image:linear-gradient(135deg,#fff 0%,#fdfcff 60%,#f8f5fc 100%)}
+.back .left{flex:1.45;min-width:0;padding:14px 12px 12px 16px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;line-height:1.75;font-size:15.5px}
+.back .left.m{font-size:14px}.back .left.s{font-size:12.5px}.back .left.xs{font-size:11.5px}
+.back .left:empty:before{content:"（還沒寫字）";color:var(--grey)}
+.back .right{flex:1;min-width:0;border-left:1px solid var(--line);padding:76px 12px 12px;position:relative;display:flex;flex-direction:column}
+.back .place{font-size:13.5px;font-weight:500;line-height:1.45;word-break:break-word}
+.back .meta{font-size:11.5px;color:var(--grey);margin-top:4px;line-height:1.5}
+.back .meta.now{color:var(--pri)}
+.back .to{margin-top:auto;text-align:right;font-size:13px;color:var(--grey)}
+.stamp{position:absolute;right:10px;top:10px;width:44px;height:52px;border:2px dashed var(--rose);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;color:#b9809c;line-height:1.35;text-align:center}
+.stamp b{font-size:16px;font-weight:400}
+.stamp b svg{display:block;width:20px;height:20px;margin:1px auto 2px}
+.mark{position:absolute;right:40px;top:14px;width:56px;height:56px;opacity:.82;transform:rotate(var(--rot,-14deg))}
+.mark svg{display:block;width:100%;height:100%;overflow:visible}
+/* 寄出的儀式：郵戳蓋下去、線飛回家 */
+.mark.thump{animation:thump .55s .3s both cubic-bezier(.2,.85,.3,1)}
+@keyframes thump{0%{opacity:0;transform:rotate(var(--rot,-14deg)) scale(2.8)}55%{opacity:.82;transform:rotate(var(--rot,-14deg)) scale(.9)}78%{transform:rotate(var(--rot,-14deg)) scale(1.06)}100%{opacity:.82;transform:rotate(var(--rot,-14deg)) scale(1)}}
+.trail .reveal{stroke-dasharray:1;stroke-dashoffset:1;animation:reveal .9s .15s ease-out forwards}
+.trail .reveal.late{animation-delay:1s;animation-duration:1.2s}
+@keyframes reveal{to{stroke-dashoffset:0}}
+.trail .here{transform-box:fill-box;transform-origin:center;animation:here .5s ease-out}
+@keyframes here{0%{transform:scale(.2)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.trail .hit{cursor:pointer}
+.pager{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:20px}
+.pager button{width:44px;height:44px;border-radius:50%;border:0;background:var(--pril);color:var(--prid);font-size:20px;line-height:1}
+.pager button[disabled]{opacity:.35}
+.pager span{font-size:15px;color:var(--grey);min-width:64px;text-align:center}
+.tip{text-align:center;font-size:12.5px;color:var(--grey);margin-top:14px}
+.pen{position:absolute;left:10px;bottom:8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--pril);color:var(--prid);
+  display:flex;align-items:center;justify-content:center;padding:0}
+.menu{position:absolute;z-index:6;right:8px;top:calc(100% - 2px);width:168px;background:#fff;border-radius:14px;padding:6px;
+  box-shadow:0 8px 24px #4b465838,0 1px 3px #4b46581f;opacity:0;transform:translateY(-6px) scale(.96);transform-origin:top left;
+  pointer-events:none;transition:opacity .18s,transform .18s}
+.menu.show{opacity:1;transform:none;pointer-events:auto}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:11px 12px;font-size:15px;color:var(--ink)}
+.menu button:active{background:var(--pril)}
+.menu button.del{color:var(--danger)}
+.trail{margin:24px 0 0;background:#fff;border-radius:16px;padding:14px 12px 10px;box-shadow:0 1px 3px #0000000d}
+.trail svg{display:block;width:100%;height:auto}
+.trail p{margin:8px 0 2px;text-align:center;font-size:12.5px;color:var(--grey);line-height:1.7}
+.trail p b{display:block;font-weight:500;font-size:13.5px;color:var(--prid)}
+.empty{text-align:center;color:var(--grey);font-size:14px;padding:70px 34px;line-height:1.9}
+.fab{position:fixed;right:16px;bottom:22px;width:54px;height:54px;border-radius:50%;background:var(--pri);color:#fff;font-size:30px;border:0;box-shadow:0 3px 8px #0003;line-height:1}
+
+/* 表單 */
+.form{padding:0 18px}
+.lb{font-size:13px;color:var(--grey);margin:14px 0 6px}
+input[type=text],textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-size:16px;outline:none;min-height:44px}
+input:focus,textarea:focus{border-color:var(--pri)}
+textarea{resize:none;min-height:96px;line-height:1.6}
+.linkrow{display:flex;gap:8px}
+.linkrow input{flex:1;min-width:0}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:700;background:var(--pri);color:#fff}
+.btn.wide{display:block;width:100%;margin-top:20px}
+.btn.soft{background:var(--pril);color:var(--prid);font-weight:500;padding:10px 14px;white-space:nowrap}
+.btn[disabled]{opacity:.45}
+.btn.pick{display:block;width:100%;margin-top:10px}
+.pv{margin-top:12px;border-radius:12px;overflow:hidden;position:relative;background:var(--pril);min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--prid);font-size:14px;text-align:center;line-height:1.7;padding:0}
+.pv img{width:100%;display:block}
+.pv span{position:absolute;left:8px;bottom:8px;background:#0008;color:#fff;font-size:11.5px;border-radius:8px;padding:2px 8px}
+.pv .again{position:absolute;right:8px;bottom:8px;background:#fffd;color:var(--prid);font-size:12px;border-radius:8px;padding:3px 9px;border:0}
+.pv .msgx{padding:28px 20px}
+.geo{display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:var(--pril);color:var(--prid);border-radius:10px;padding:6px 11px;font-size:13.5px;line-height:1.5}
+.geo i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.geo.plain{background:none;padding:0;color:var(--grey);flex-wrap:wrap}
+.geo button{border:0;background:var(--pril);color:var(--prid);border-radius:9px;padding:6px 11px;font-size:13.5px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug button{border:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);border-radius:10px;padding:7px 12px;font-size:14.5px}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;border:0;border-radius:10px;padding:8px 0;font-size:14px;background:#fff;color:var(--grey);box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg button.on{background:var(--pril);color:var(--prid);box-shadow:none;font-weight:500}
+.pinscroll{overflow:auto;height:300px;overscroll-behavior:contain;border-radius:6px}
+.pinmap svg.wide{width:560%;max-width:none;margin:0;touch-action:pan-x pan-y}
+.pinmap{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px}
+.pinmap svg{display:block;width:100%;max-width:230px;height:auto;margin:0 auto;touch-action:manipulation}
+.pinmap .again{position:absolute;right:8px;bottom:8px;background:var(--pril);color:var(--prid);font-size:12px;border-radius:8px;padding:3px 9px;border:0}
+.hint{font-size:12.5px;color:var(--grey);margin-top:6px;line-height:1.6}
+
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#4B4658ee;color:#fff;border-radius:14px;padding:9px 16px;font-size:14px;z-index:40;max-width:84%;text-align:center}
